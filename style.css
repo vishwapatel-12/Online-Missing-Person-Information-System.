@@ -1,0 +1,254 @@
+/* style.css */
+
+/* Base Styles */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    margin: 0;
+    padding: 1rem; /* Equivalent to p-4 */
+    box-sizing: border-box;
+}
+
+/* Main Container */
+.app-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Headings */
+.heading-main {
+    font-size: 2.25rem; /* Equivalent to text-4xl */
+    font-weight: 700; /* Equivalent to font-bold */
+    text-align: center;
+    margin-bottom: 1.5rem; /* Equivalent to mb-6 */
+    color: #1a202c; /* Equivalent to text-gray-800 */
+}
+
+.heading-section {
+    font-size: 1.5rem; /* Equivalent to text-2xl */
+    font-weight: 600; /* Equivalent to font-semibold */
+    margin-bottom: 1rem; /* Equivalent to mb-4 */
+    color: #2d3748; /* Equivalent to text-gray-700 */
+}
+
+.heading-subsection {
+    font-size: 1.25rem; /* Equivalent to text-xl */
+    font-weight: 600; /* Equivalent to font-semibold */
+    margin-bottom: 0.75rem; /* Equivalent to mb-3 */
+    color: #2d3748; /* Equivalent to text-gray-700 */
+}
+
+/* Button Group for View Switch */
+.button-group {
+    display: flex;
+    justify-content: center;
+    gap: 1rem; /* Equivalent to gap-4 */
+    margin-bottom: 2rem; /* Equivalent to mb-8 */
+}
+
+/* General Button Styles */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+}
+.btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+}
+
+/* Specific Button Colors */
+.btn-primary {
+    background-color: #4299e1;
+    color: white;
+}
+.btn-primary:hover {
+    background-color: #3182ce;
+    transform: translateY(-1px);
+}
+.btn-secondary {
+    background-color: #e2e8f0;
+    color: #2d3748;
+}
+.btn-secondary:hover {
+    background-color: #cbd5e0;
+    transform: translateY(-1px);
+}
+.btn-danger {
+    background-color: #e53e3e;
+    color: white;
+}
+.btn-danger:hover {
+    background-color: #c53030;
+    transform: translateY(-1px);
+}
+.btn-success {
+    background-color: #48bb78;
+    color: white;
+}
+.btn-success:hover {
+    background-color: #38a169;
+    transform: translateY(-1px);
+}
+
+/* Form Styles */
+.form-section {
+    margin-top: 2rem; /* Equivalent to mt-8 */
+    margin-bottom: 1rem; /* Equivalent to mb-4 */
+}
+.form-group {
+    margin-bottom: 1rem; /* Equivalent to space-y-4 */
+}
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #4a5568;
+}
+.form-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box; /* Ensures padding doesn't increase width */
+}
+.form-input:focus {
+    outline: none;
+    border-color: #4299e1;
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5);
+}
+.form-submit-btn {
+    width: 100%; /* Equivalent to w-full */
+    margin-top: 1rem; /* Added for spacing */
+}
+
+/* Report Card Styles */
+.report-list {
+    margin-top: 2rem; /* Equivalent to mt-8 */
+    margin-bottom: 1rem; /* Equivalent to mb-4 */
+}
+.report-card {
+    background-color: #edf2f7;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.report-card strong {
+    color: #2d3748;
+}
+.report-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem; /* Equivalent to gap-2 */
+    margin-top: 0.5rem; /* Equivalent to mt-2 */
+}
+.report-card-action-btn {
+    font-size: 0.875rem; /* Equivalent to text-sm */
+}
+
+/* Status Indicators */
+.status-reported { color: #e53e3e; font-weight: 600; }
+.status-assigned { color: #dd6b20; font-weight: 600; }
+.status-resolved { color: #38a169; font-weight: 600; }
+.status-closed { color: #4a5568; font-weight: 600; }
+
+/* No Reports Message */
+.no-reports-message {
+    color: #718096; /* Equivalent to text-gray-500 */
+    text-align: center;
+}
+
+/* Officer View Specific Styles */
+.officer-id-input-group {
+    margin-bottom: 1rem; /* Equivalent to mb-4 */
+}
+.officer-id-label {
+    display: block;
+    margin-bottom: 0.5rem; /* Equivalent to mb-2 */
+    font-weight: 600; /* Equivalent to font-semibold */
+}
+.officer-id-display {
+    margin-top: 0.5rem; /* Equivalent to mt-2 */
+    font-size: 0.875rem; /* Equivalent to text-sm */
+    color: #4a5568; /* Equivalent to text-gray-600 */
+}
+
+/* Utility Classes */
+.hidden {
+    display: none;
+}
+
+/* Message box styling */
+.message-box-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.message-box {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+}
+.message-box h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: #2d3748;
+}
+.message-box p {
+    margin-bottom: 1.5rem;
+    color: #4a5568;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .heading-main {
+        font-size: 1.75rem; /* Smaller on mobile */
+    }
+    .heading-section {
+        font-size: 1.25rem;
+    }
+    .heading-subsection {
+        font-size: 1rem;
+    }
+    .app-container {
+        margin: 1rem auto;
+        padding: 1rem;
+    }
+    .button-group {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .btn {
+        width: 100%;
+    }
+    .report-card-actions {
+        flex-direction: column;
+    }
+}

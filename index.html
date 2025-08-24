@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Missing Person Information System</title>
+    <!-- Inter font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Link to external CSS file -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <h1 class="heading-main">Online Missing Person Information System</h1>
+
+        <div class="button-group">
+            <button id="citizenViewBtn" class="btn btn-primary">Citizen View</button>
+            <button id="officerViewBtn" class="btn btn-secondary">Officer View</button>
+        </div>
+
+        <!-- Message Box Container -->
+        <div id="messageBoxContainer"></div>
+
+        <!-- Citizen View Section -->
+        <div id="citizenView" class="view-section">
+            <h2 class="heading-section">Report a Missing Person</h2>
+            <form id="reportForm" class="form-section">
+                <div class="form-group">
+                    <label for="reporterName">Your Name:</label>
+                    <input type="text" id="reporterName" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="reporterContact">Your Contact (Phone/Email):</label>
+                    <input type="text" id="reporterContact" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="missingPersonName">Missing Person's Name:</label>
+                    <input type="text" id="missingPersonName" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="missingPersonAge">Missing Person's Age:</label>
+                    <input type="number" id="missingPersonAge" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="missingPersonLastSeenLocation">Last Seen Location:</label>
+                    <input type="text" id="missingPersonLastSeenLocation" required class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="missingPersonDescription">Description (e.g., height, build, clothes):</label>
+                    <textarea id="missingPersonDescription" rows="4" class="form-input"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="area">Area of Incident (e.g., Mumbai, Delhi):</label>
+                    <input type="text" id="area" required class="form-input">
+                </div>
+                <button type="submit" class="btn btn-primary form-submit-btn">Submit Report</button>
+            </form>
+
+            <h2 class="heading-section form-section">All Reported Cases</h2>
+            <div id="reportsList" class="report-list">
+                <!-- Reports will be loaded here -->
+                <p class="no-reports-message" id="noReportsMessage">No reports yet. Be the first to report!</p>
+            </div>
+        </div>
+
+        <!-- Officer View Section -->
+        <div id="officerView" class="view-section hidden">
+            <h2 class="heading-section">Officer Dashboard</h2>
+            <div class="officer-id-input-group">
+                <label for="officerIdInput" class="officer-id-label">Your Officer ID:</label>
+                <input type="text" id="officerIdInput" placeholder="Enter your Officer ID" class="form-input">
+                <button id="setOfficerIdBtn" class="btn btn-secondary" style="margin-top: 0.5rem;">Set ID</button>
+                <p id="currentOfficerId" class="officer-id-display">Current Officer ID: Not Set</p>
+            </div>
+
+            <h3 class="heading-subsection">Pending Reports</h3>
+            <div id="officerReportsList" class="report-list">
+                <!-- Reports for officers will be loaded here -->
+                <p class="no-reports-message" id="noOfficerReportsMessage">No pending reports for officers.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Backend API base URL
+        const API_BASE_URL = 'http://127.0.0.1:5000'; // Ensure this matches your Flask backend URL
+
+        // Get references to HTML elements
+        const citizenViewBtn = document.getElementById('citizenViewBtn');
+        const officerViewBtn = document.getElementById('officerViewBtn');
+        const citizenView = document.getElementById('citizenView');
+        const officerView = document.getElementById('officerView');
+        const reportForm = document.getElementById('reportForm');
+        const reportsList = document.getElementById('reportsList');
+        const officerReportsList = document.getElementById('officerReportsList');
+        const noReportsMessage = document.getElementById('noReportsMessage');
+        const noOfficerReportsMessage = document.getElementById('noOfficerReportsMessage');
+        const officerIdInput = document.getElementById('officerIdInput');
+        const setOfficerIdBtn = document.getElementById('setOfficerIdBtn');
+        const currentOfficerIdDisplay = document.getElementById('currentOfficerId');
+        const messageBoxContainer = document.getElementById('messageBoxContainer');
+
+        let currentOfficerId = localStorage.getItem('officerId') || ''; // Store officer ID in local storage
+        if (currentOfficerId) {
+            currentOfficerIdDisplay.textContent = `Current Officer ID: ${currentOfficerId}`;
+            officerIdInput.value = currentOfficerId;
+        }
+
+        // --- Utility Functions ---
+
+        /**
+         * Displays a custom message box instead of alert().
+         * @param {string} title - The title of the message box.
+         * @param {string} message - The message content.
+         */
+        function showMessageBox(title, message) {
+            const messageBoxOverlay = document.createElement('div');
+            messageBoxOverlay.className = 'message-box-overlay';
+            messageBoxOverlay.innerHTML = `
+                <div class="message-box">
+                    <h3>${title}</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="this.closest('.message-box-overlay').remove()">OK</button>
+                </div>
+            `;
+            messageBoxContainer.appendChild(messageBoxOverlay);
+        }
+
+        /**
+         * Switches between Citizen and Officer views.
+         * @param {string} view - 'citizen' or 'officer'.
+         */
+        function switchView(view) {
+            if (view === 'citizen') {
+                citizenView.classList.remove('hidden');
+                officerView.classList.add('hidden');
+                citizenViewBtn.classList.add('btn-primary');
+                citizenViewBtn.classList.remove('btn-secondary');
+                officerViewBtn.classList.add('btn-secondary');
+                officerViewBtn.classList.remove('btn-primary');
+                fetchAllReports(); // Refresh reports when switching to citizen view
+            } else {
+                officerView.classList.remove('hidden');
+                citizenView.classList.add('hidden');
+                officerViewBtn.classList.add('btn-primary');
+                officerViewBtn.classList.remove('btn-secondary');
+                citizenViewBtn.classList.add('btn-secondary');
+                citizenViewBtn.classList.remove('btn-primary');
+                fetchOfficerReports(); // Refresh reports when switching to officer view
+            }
+        }
+
+        // --- API Interaction Functions ---
+
+        /**
+         * Fetches all missing person reports from the backend and displays them.
+         */
+        async function fetchAllReports() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const reports = await response.json();
+                displayReports(reports, reportsList, noReportsMessage, false); // Display for citizens
+            } catch (error) {
+                console.error('Error fetching reports:', error);
+                showMessageBox('Error', 'Failed to load reports. Please check if the backend server is running.');
+            }
+        }
+
+        /**
+         * Fetches reports relevant to the current officer from the backend and displays them.
+         */
+        async function fetchOfficerReports() {
+            if (!currentOfficerId) {
+                officerReportsList.innerHTML = '<p class="no-reports-message">Please set your Officer ID to view assigned reports.</p>';
+                noOfficerReportsMessage.classList.add('hidden'); // Hide the default message
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const allReports = await response.json();
+                // Filter reports for the current officer or unassigned reports
+                const officerRelevantReports = allReports.filter(report =>
+                    report.assignedOfficerId === currentOfficerId || report.assignedOfficerId === null
+                );
+                displayReports(officerRelevantReports, officerReportsList, noOfficerReportsMessage, true); // Display for officers
+            } catch (error) {
+                console.error('Error fetching officer reports:', error);
+                showMessageBox('Error', 'Failed to load officer reports. Please check if the backend server is running.');
+            }
+        }
+
+        /**
+         * Renders reports into the specified container.
+         * @param {Array} reports - Array of report objects.
+         * @param {HTMLElement} container - The HTML element to render reports into.
+         * @param {HTMLElement} noReportsMsgElement - The element displaying 'no reports' message.
+         * @param {boolean} isOfficerView - True if rendering for officer view, false for citizen view.
+         */
+        function displayReports(reports, container, noReportsMsgElement, isOfficerView) {
+            container.innerHTML = ''; // Clear previous reports
+
+            if (reports.length === 0) {
+                noReportsMsgElement.classList.remove('hidden');
+                return;
+            } else {
+                noReportsMsgElement.classList.add('hidden');
+            }
+
+            reports.forEach(report => {
+                const reportCard = document.createElement('div');
+                reportCard.className = 'report-card';
+                let statusClass = '';
+                switch (report.status) {
+                    case 'Reported': statusClass = 'status-reported'; break;
+                    case 'Assigned': statusClass = 'status-assigned'; break;
+                    case 'Resolved': statusClass = 'status-resolved'; break;
+                    case 'Closed': statusClass = 'status-closed'; break;
+                }
+
+                reportCard.innerHTML = `
+                    <p><strong>Report ID:</strong> ${report.id}</p>
+                    <p><strong>Status:</strong> <span class="${statusClass}">${report.status}</span></p>
+                    <p><strong>Missing Person:</strong> ${report.missingPersonName} (Age: ${report.missingPersonAge || 'N/A'})</p>
+                    <p><strong>Last Seen:</strong> ${report.missingPersonLastSeenLocation} in ${report.area}</p>
+                    <p><strong>Description:</strong> ${report.missingPersonDescription || 'N/A'}</p>
+                    <p><strong>Reported By:</strong> ${report.reporterName} (${report.reporterContact})</p>
+                    <p><strong>Timestamp:</strong> ${new Date(report.timestamp).toLocaleString()}</p>
+                    ${report.assignedOfficerId ? `<p><strong>Assigned Officer:</strong> ${report.assignedOfficerId}</p>` : ''}
+                    ${report.resolutionDetails ? `<p><strong>Resolution:</strong> ${report.resolutionDetails}</p>` : ''}
+                `;
+
+                if (isOfficerView) {
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'report-card-actions';
+
+                    // Assign Button
+                    if (report.status === 'Reported' && currentOfficerId) {
+                        const assignBtn = document.createElement('button');
+                        assignBtn.textContent = 'Assign to Me';
+                        assignBtn.className = 'btn btn-primary report-card-action-btn';
+                        assignBtn.onclick = () => assignReport(report.id);
+                        actionsDiv.appendChild(assignBtn);
+                    }
+
+                    // Resolve Button
+                    if ((report.status === 'Assigned' && report.assignedOfficerId === currentOfficerId) || (report.status === 'Reported' && currentOfficerId)) {
+                        const resolveBtn = document.createElement('button');
+                        resolveBtn.textContent = 'Resolve Case';
+                        resolveBtn.className = 'btn btn-success report-card-action-btn';
+                        resolveBtn.onclick = () => {
+                            const details = prompt('Enter resolution details:');
+                            if (details) {
+                                resolveReport(report.id, details);
+                            }
+                        };
+                        actionsDiv.appendChild(resolveBtn);
+                    }
+
+                    // Close Button
+                    if (report.status === 'Resolved' && currentOfficerId) {
+                        const closeBtn = document.createElement('button');
+                        closeBtn.textContent = 'Close Case';
+                        closeBtn.className = 'btn btn-danger report-card-action-btn';
+                        closeBtn.onclick = () => closeReport(report.id);
+                        actionsDiv.appendChild(closeBtn);
+                    }
+                    reportCard.appendChild(actionsDiv);
+                }
+                container.appendChild(reportCard);
+            });
+        }
+
+
+        /**
+         * Handles the submission of a new missing person report.
+         * @param {Event} event - The form submission event.
+         */
+        reportForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const newReport = {
+                reporterName: document.getElementById('reporterName').value,
+                reporterContact: document.getElementById('reporterContact').value,
+                missingPersonName: document.getElementById('missingPersonName').value,
+                missingPersonAge: parseInt(document.getElementById('missingPersonAge').value) || null,
+                missingPersonLastSeenLocation: document.getElementById('missingPersonLastSeenLocation').value,
+                missingPersonDescription: document.getElementById('missingPersonDescription').value,
+                area: document.getElementById('area').value,
+                timestamp: new Date().toISOString() // Add current timestamp
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(newReport),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error}`);
+                }
+
+                const result = await response.json();
+                showMessageBox('Success', `Report submitted successfully! Report ID: ${result.reportId}`);
+                reportForm.reset(); // Clear the form
+                fetchAllReports(); // Refresh the list of reports
+            } catch (error) {
+                console.error('Error submitting report:', error);
+                showMessageBox('Error', `Failed to submit report: ${error.message}`);
+            }
+        });
+
+        /**
+         * Assigns a report to the current officer.
+         * @param {string} reportId - The ID of the report to assign.
+         */
+        async function assignReport(reportId) {
+            if (!currentOfficerId) {
+                showMessageBox('Error', 'Please set your Officer ID first.');
+                return;
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports/${reportId}/assign`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ officerId: currentOfficerId }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error}`);
+                }
+
+                showMessageBox('Success', `Report ${reportId} assigned to ${currentOfficerId}.`);
+                fetchOfficerReports(); // Refresh officer's reports
+                fetchAllReports(); // Refresh all reports for citizen view consistency
+            } catch (error) {
+                console.error('Error assigning report:', error);
+                showMessageBox('Error', `Failed to assign report: ${error.message}`);
+            }
+        }
+
+        /**
+         * Resolves a report with given details.
+         * @param {string} reportId - The ID of the report to resolve.
+         * @param {string} details - The resolution details.
+         */
+        async function resolveReport(reportId, details) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports/${reportId}/resolve`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ resolutionDetails: details }),
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error}`);
+                }
+
+                showMessageBox('Success', `Report ${reportId} marked as resolved.`);
+                fetchOfficerReports(); // Refresh officer's reports
+                fetchAllReports(); // Refresh all reports for citizen view consistency
+            } catch (error) {
+                console.error('Error resolving report:', error);
+                showMessageBox('Error', `Failed to resolve report: ${error.message}`);
+            }
+        }
+
+        /**
+         * Closes a report.
+         * @param {string} reportId - The ID of the report to close.
+         */
+        async function closeReport(reportId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports/${reportId}/close`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorData.error}`);
+                }
+
+                showMessageBox('Success', `Report ${reportId} marked as closed.`);
+                fetchOfficerReports(); // Refresh officer's reports
+                fetchAllReports(); // Refresh all reports for citizen view consistency
+            } catch (error) {
+                console.error('Error closing report:', error);
+                showMessageBox('Error', `Failed to close report: ${error.message}`);
+            }
+        }
+
+        // --- Event Listeners ---
+
+        citizenViewBtn.addEventListener('click', () => switchView('citizen'));
+        officerViewBtn.addEventListener('click', () => switchView('officer'));
+
+        setOfficerIdBtn.addEventListener('click', () => {
+            const newOfficerId = officerIdInput.value.trim();
+            if (newOfficerId) {
+                currentOfficerId = newOfficerId;
+                localStorage.setItem('officerId', newOfficerId); // Persist officer ID
+                currentOfficerIdDisplay.textContent = `Current Officer ID: ${currentOfficerId}`;
+                showMessageBox('Officer ID Set', `Your Officer ID has been set to: ${currentOfficerId}`);
+                fetchOfficerReports(); // Refresh officer reports with new ID
+            } else {
+                showMessageBox('Error', 'Officer ID cannot be empty.');
+            }
+        });
+
+        // Initial load: show citizen view and fetch reports
+        switchView('citizen');
+    </script>
+</body>
+</html>

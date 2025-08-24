@@ -1,0 +1,58 @@
+[
+    {
+        "id": "49b1fd4b-3a1c-4130-b999-01ad028d2afa",
+        "reporterName": "Vishwa Patel",
+        "reporterContact": "9988774455",
+        "missingPersonName": "Priten Thakkar",
+        "missingPersonAge": 20,
+        "missingPersonLastSeenLocation": "Ahmedabad",
+        "missingPersonDescription": "Height: 6.1\nbody : Medium\ncloth: white lining shirt, dark blue colored jeans, white shoes",
+        "area": "Gujarat",
+        "assignedOfficerId": "OFFICER001",
+        "status": "Closed",
+        "resolutionDetails": "case resolve",
+        "timestamp": "2025-07-16T17:02:03.658Z"
+    },
+    {
+        "id": "2df598df-d573-4dcd-8151-089e91df0a7a",
+        "reporterName": "Vishwa Patel",
+        "reporterContact": "9988774455",
+        "missingPersonName": "Priten Thakkar",
+        "missingPersonAge": 20,
+        "missingPersonLastSeenLocation": "Ahmedabad",
+        "missingPersonDescription": "Height:6.2\nbody : Medium\ncloth: white lining shirt with dark blue jeans and white shoes",
+        "area": "Gujarat",
+        "assignedOfficerId": "OFFICER001",
+        "status": "Resolved",
+        "resolutionDetails": "case resolved",
+        "timestamp": "2025-07-16T17:21:09.926Z"
+    },
+    {
+        "id": "ad8ce2e4-0d35-4457-9957-5c3005532bb8",
+        "reporterName": "Vishwa Patel",
+        "reporterContact": "9988774455",
+        "missingPersonName": "Aarav Patel",
+        "missingPersonAge": 13,
+        "missingPersonLastSeenLocation": "Modasa",
+        "missingPersonDescription": "height:4.8\nbody: healthy\ncloth: red t-shirt with black track-pent.",
+        "area": "Gujarat",
+        "assignedOfficerId": "office",
+        "status": "Resolved",
+        "resolutionDetails": "resolved",
+        "timestamp": "2025-07-16T17:46:27.879Z"
+    },
+    {
+        "id": "97551aca-b2ee-4405-8f31-50b2d128af0f",
+        "reporterName": "Vishwa Patel",
+        "reporterContact": "9988774455",
+        "missingPersonName": "Krisi patel",
+        "missingPersonAge": 18,
+        "missingPersonLastSeenLocation": "vadodara",
+        "missingPersonDescription": "height: 5\nbody: medium\nclothes: black jeans and light pink top , black colored shoes\n",
+        "area": "vadodara",
+        "assignedOfficerId": null,
+        "status": "Reported",
+        "resolutionDetails": null,
+        "timestamp": "2025-08-22T13:26:06.612Z"
+    }
+]
